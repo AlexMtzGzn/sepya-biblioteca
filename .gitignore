@@ -1,0 +1,33 @@
+# Credenciales
+.env
+.env.*
+!.env.example
+secrets/
+credentials/
+*.pem
+*.key
+*.p12
+
+# Bases de datos y respaldos
+*.sql
+*.sql.gz
+*.sqlite
+*.sqlite3
+*.db
+backups/
+data/
+exports/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Archivos temporales
+*.log
+*.tmp
+output/
+.vscode/
+.idea/
