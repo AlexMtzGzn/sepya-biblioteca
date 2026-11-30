@@ -31,3 +31,6 @@ __pycache__/
 output/
 .vscode/
 .idea/
+
+# Archivos de ejecucion
+*.pid
