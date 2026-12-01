@@ -130,3 +130,22 @@ def nueva_plantilla(request: Request):
             "plantilla_id": 0,
         },
     )
+@router.get(
+    "/biblioteca/impresiones",
+    response_class=HTMLResponse,
+)
+def impresiones(request: Request):
+
+    return templates.TemplateResponse(
+        request=request,
+        name="pages/impresiones.html",
+        context={
+            "app_name": settings.APP_NAME,
+            "app_version": settings.APP_VERSION,
+            "page_title": "Impresión de etiquetas",
+            "active_page": "impresiones",
+        },
+    )
+@router.get("/biblioteca/impresiones/historial", response_class=HTMLResponse)
+def historial_impresiones(request: Request):
+    return templates.TemplateResponse(request=request, name="pages/historial_impresiones.html", context={"app_name": settings.APP_NAME, "app_version": settings.APP_VERSION, "page_title": "Historial de impresiones", "active_page": "impresiones"})

@@ -528,4 +528,198 @@ body {
 .plantilla-acciones button:disabled {
     opacity: 0.45;
     cursor: not-allowed;
+}/* Impresión de etiquetas de ejemplares */
+
+.impresion-panel {
+    padding: 20px;
+    background: #f4f6fa;
+    border: 1px solid #e0e6ed;
+    border-radius: 10px;
 }
+
+.impresion-controles {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit, minmax(180px, 1fr)
+    );
+    gap: 16px;
+}
+
+.impresion-controles label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.impresion-controles select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #d5dce5;
+    border-radius: 6px;
+    background: white;
+    color: #26364a;
+}
+
+.impresion-distribucion {
+    margin: 20px 0;
+    text-align: center;
+}
+
+#hoja-etiquetas {
+    position: relative;
+    width: 100%;
+    max-width: 320px;
+    margin: 16px auto;
+    background: white;
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 3px 10px #00000015;
+}
+
+.celda-etiqueta {
+    position: absolute;
+    padding: 0;
+    box-sizing: border-box;
+    background: #f1f5f9;
+    color: #64748b;
+    border: 1px solid #cbd5e1;
+    border-radius: 2px;
+    font-size: 10px;
+    cursor: pointer;
+}
+
+.celda-etiqueta:hover {
+    background: #dbeafe;
+}
+
+.celda-etiqueta.seleccionada {
+    background: #3979b5;
+    border-color: #24466b;
+    color: white;
+    font-weight: bold;
+}
+
+.impresion-guias {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 16px 0;
+}
+
+#generar-etiqueta {
+    width: 100%;
+}
+
+#generar-etiqueta:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+#mensaje-impresion {
+    margin-top: 12px;
+}
+
+/* Impresión masiva de etiquetas */
+
+.lote-textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #d5dce5;
+    border-radius: 6px;
+    resize: vertical;
+    font: inherit;
+    margin-bottom: 12px;
+}
+
+.lote-tabla {
+    width: 100%;
+    overflow-x: auto;
+    max-height: 450px;
+    overflow-y: auto;
+    margin-top: 16px;
+}
+
+.lote-tabla table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.lote-tabla th {
+    position: sticky;
+    top: 0;
+    background: #172b45;
+    color: white;
+    text-align: left;
+    padding: 12px;
+}
+
+.lote-tabla td {
+    padding: 10px;
+    border-bottom: 1px solid #e0e6ed;
+}
+
+.lote-tabla tr:hover {
+    background: #f4f6fa;
+}
+
+#rango-desde,
+#rango-hasta {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px;
+    border: 1px solid #d5dce5;
+    border-radius: 6px;
+}
+
+#agregar-rango {
+    margin-top: 12px;
+}
+
+#generar-lote {
+    width: 100%;
+}
+
+#generar-lote:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+#mensaje-lote {
+    margin-top: 16px;
+}
+/* Historial instalado */
+.historial-filtros {display:flex;flex-wrap:wrap;gap:16px;align-items:end;}
+.historial-filtros label {display:grid;gap:6px;}
+.historial-acciones {min-width:200px;}
+.historial-acciones button {margin:3px;padding:6px 9px;}
+#h-detalle[hidden] {display:none;}
+
+/* Historial v2 */
+.h-resumen{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin:20px 0 8px}.h-resumen .book-card{margin:0;padding:20px;border-top:3px solid #3979b5}.h-resumen strong{display:block;font-size:30px;margin-top:8px;color:#172b45}.h-nota{color:#718096;font-size:12px}.historial-filtros input,.historial-filtros select{font:inherit;padding:9px 12px;border:1px solid #cbd5e1;border-radius:6px;background:white;color:#26364a;min-height:36px;box-sizing:border-box}.historial-filtros button,.historial-acciones button,#h-prev,#h-next,#h-detalle button{font:inherit;border:1px solid #cbd5e1;border-radius:6px;padding:8px 12px;background:white;color:#24466b;cursor:pointer}#h-buscar{background:#24466b;color:white;border-color:#24466b}.historial-acciones button:hover,.historial-filtros button:hover{filter:brightness(.94)}#h-prev:disabled,#h-next:disabled{opacity:.45;cursor:default}.h-estado-generado{color:#245a91;font-weight:600}.h-estado-impreso{color:#15803d;font-weight:600}.h-estado-cancelado{color:#b91c1c;font-weight:600}
+
+/* SEPYA historial visual v3: estilos aislados */
+.sepya-historial-v3 {color:#26364a;font-size:14px;}
+.sepya-historial-v3 h1 {font-size:26px;margin:0 0 12px;color:#172b45;}
+.sepya-historial-v3 > p > a {display:inline-block;padding:10px 16px;border-radius:6px;background:#24466b;color:white;text-decoration:none;font-weight:600;}
+.sepya-historial-v3 .historial-filtros {display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;align-items:end;padding:20px;margin:18px 0;}
+.sepya-historial-v3 .historial-filtros label {display:flex;flex-direction:column;gap:7px;font-weight:600;min-width:0;}
+.sepya-historial-v3 input,.sepya-historial-v3 select {width:100%;min-width:0;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:6px;background:white;color:#26364a;padding:10px;font:inherit;min-height:40px;}
+.sepya-historial-v3 button {font:inherit;font-size:13px;padding:8px 12px;border:1px solid #cbd5e1;border-radius:6px;background:white;color:#24466b;cursor:pointer;}
+.sepya-historial-v3 #h-buscar {background:#24466b;color:white;border-color:#24466b;min-height:40px;}
+.sepya-historial-v3 button:hover:not(:disabled) {background:#eaf0f7;color:#172b45;}
+.sepya-historial-v3 button:disabled {opacity:.45;cursor:not-allowed;}
+.sepya-historial-v3 :focus-visible {outline:2px solid #3979b5;outline-offset:2px;}
+.sepya-historial-v3 .lote-tabla {overflow-x:auto;padding:18px;}
+.sepya-historial-v3 table {width:100%;border-collapse:collapse;min-width:850px;font-size:13px;}
+.sepya-historial-v3 th {background:#172b45;color:white;text-align:left;padding:12px;}
+.sepya-historial-v3 td {padding:12px 10px;border-bottom:1px solid #e0e6ed;vertical-align:middle;}
+.sepya-historial-v3 tbody tr:nth-child(even) {background:#f7f9fc;}
+.sepya-historial-v3 td:last-child button {margin:3px;white-space:nowrap;}
+.sepya-historial-v3 #h-prev,.sepya-historial-v3 #h-next {margin-top:16px;}
+.sepya-historial-v3 #h-mensaje {margin:12px 0;color:#24466b;}
+.sepya-historial-v3 #h-detalle {padding:22px;line-height:1.6;}
+.sepya-historial-v3 #h-detalle[hidden] {display:none;}
+.sepya-historial-v3 .h-estado-generado {color:#245a91;font-weight:700;}
+.sepya-historial-v3 .h-estado-impreso {color:#15803d;font-weight:700;}
+.sepya-historial-v3 .h-estado-cancelado {color:#b91c1c;font-weight:700;}

@@ -31,7 +31,15 @@
 
             <span class="disabled">Etiquetas Dewey</span>
             <span class="disabled">Códigos de barras</span>
-            <span class="disabled">Impresiones</span>
+            <a href="/biblioteca/impresiones"
+                class="{{ 'active' if request.url.path == '/biblioteca/impresiones' else '' }}">
+                Impresiones
+            </a>
+
+            <a href="/biblioteca/impresiones/historial"
+                class="{{ 'active' if request.url.path == '/biblioteca/impresiones/historial' else '' }}">
+                Historial de impresiones
+            </a>
             <span class="disabled">Inventario</span>
             <span class="disabled">Reportes</span>
 

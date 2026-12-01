@@ -1,6 +1,7 @@
+
 from pathlib import Path
 
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 
@@ -18,8 +19,20 @@ engine = create_engine(
     DATABASE_URL,
     connect_args={
         "check_same_thread": False,
+        "timeout": 30,
     },
 )
+
+
+@event.listens_for(engine, "connect")
+def configurar_sqlite(dbapi_connection, connection_record):
+
+    cursor = dbapi_connection.cursor()
+
+    cursor.execute("PRAGMA foreign_keys = ON")
+    cursor.execute("PRAGMA busy_timeout = 30000")
+
+    cursor.close()
 
 
 SessionLocal = sessionmaker(
@@ -34,9 +47,11 @@ class Base(DeclarativeBase):
 
 
 def get_db():
+
     db = SessionLocal()
 
     try:
         yield db
+
     finally:
         db.close()

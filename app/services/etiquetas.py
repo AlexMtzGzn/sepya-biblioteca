@@ -130,114 +130,46 @@ def dibujar_dewey(pdf, item, x, y, p):
 
 
 def dibujar_barcode(pdf, item, x, y, p):
-
-    ancho = p.ancho * mm
-    alto = p.alto * mm
+    ancho, alto = p.ancho * mm, p.alto * mm
     centro = x + ancho / 2
-
     codigo = str(item.get("external_id") or "").strip()
-
-    if not codigo:
-        raise ValueError("El ejemplar no tiene codigo de barras")
-
-    if not codigo.isascii() or not codigo.isprintable():
-        raise ValueError("Codigo de barras no compatible")
-
+    if not codigo or not codigo.isascii() or not codigo.isprintable():
+        raise ValueError("Código de barras no compatible")
     colegio = item.get("collection_code") or ""
-
-    nombre = COLEGIOS.get(
-        colegio,
-        colegio or "Instituto SEPYA",
-    )
-
-    altura_barras = p.altura_barcode * mm
-    base_barras = alto * (7 / 30)
-    limite_barras = base_barras + altura_barras
-
-    if limite_barras > alto * (17 / 30) + 0.001:
-        raise ValueError("Las barras invaden el encabezado")
-
-    if p.fuente_principal > alto * 0.12:
-        raise ValueError("Fuente principal demasiado grande")
-
-    if p.fuente_secundaria > alto * 0.08:
-        raise ValueError("Fuente secundaria demasiado grande")
-
-    inicio_texto = x + 2 * mm
-
+    nombre = COLEGIOS.get(colegio, colegio or "Instituto SEPYA")
+    ubicacion = item.get("location") or ""
+    inicio = x + 2 * mm
     if p.mostrar_logo:
-
-        logo = p.tamano_logo * mm
-
-        if logo > min(ancho * 0.30, alto * (11 / 30)):
-            raise ValueError("El escudo es demasiado grande")
-
-        dibujar_logotipo(
-            pdf,
-            colegio,
-            x + 2 * mm,
-            y + alto * (17 / 30),
-            logo,
-            logo,
-        )
-
-        inicio_texto += logo + 2 * mm
-
+        logo = min(p.tamano_logo * mm, alto * .25, ancho * .22)
+        dibujar_logotipo(pdf, colegio, inicio, y + alto * .70, logo, logo)
+        inicio += logo + 2 * mm
+    espacio = x + ancho - 2 * mm - inicio
+    centro_enc = inicio + espacio / 2
     if p.mostrar_colegio:
-
-        espacio = x + ancho - 2 * mm - inicio_texto
-
-        texto_centrado(
-            pdf,
-            nombre,
-            inicio_texto + espacio / 2,
-            y + alto * (24 / 30),
-            espacio,
-            "Helvetica-Bold",
-            p.fuente_principal,
-        )
-
-    barcode = Code128(
-        codigo,
-        barHeight=altura_barras,
-        barWidth=p.ancho_barra * mm,
-        quiet=True,
-        humanReadable=False,
-    )
-
-    if barcode.width > ancho - 4 * mm:
-        raise ValueError("El codigo no cabe en la etiqueta")
-
-    barcode.drawOn(
-        pdf,
-        x + (ancho - barcode.width) / 2,
-        y + base_barras,
-    )
-
-    texto_centrado(
-        pdf,
-        codigo,
-        centro,
-        y + alto * (4 / 30),
-        ancho - 4 * mm,
-        "Helvetica-Bold",
-        p.fuente_principal,
-    )
-
-    pie = "Biblioteca Instituto SEPYA"
-
-    if p.mostrar_ubicacion and item.get("location"):
-        pie += " - " + item["location"]
-
-    texto_centrado(
-        pdf,
-        pie,
-        centro,
-        y + alto * (1 / 30),
-        ancho - 4 * mm,
-        "Helvetica",
-        p.fuente_secundaria,
-    )
+        texto_centrado(pdf, nombre, centro_enc, y + alto * .86,
+                       espacio, "Helvetica-Bold", min(p.fuente_principal, alto * .12))
+    if p.mostrar_ubicacion and ubicacion:
+        texto_centrado(pdf, ubicacion, centro_enc, y + alto * .73,
+                       espacio, "Helvetica", min(p.fuente_secundaria, alto * .085))
+    altura = min(p.altura_barcode * mm, alto * .34)
+    disponible = ancho - 4 * mm
+    # Ajustar el módulo completo, incluyendo zonas silenciosas de 10 módulos.
+    modulo = min(.65 * mm, max(.25 * mm, p.ancho_barra * mm * 2))
+    while True:
+        silencio = max(2.54 * mm, 10 * modulo)
+        barras = Code128(codigo, barHeight=altura, barWidth=modulo,
+                         quiet=True, lquiet=silencio, rquiet=silencio,
+                         humanReadable=False)
+        if barras.width <= disponible:
+            break
+        modulo *= .95
+        if modulo < .25 * mm:
+            raise ValueError("El código no cabe con márgenes de lectura seguros")
+    barras.drawOn(pdf, x + (ancho - barras.width) / 2, y + alto * .29)
+    texto_centrado(pdf, codigo, centro, y + alto * .16, disponible,
+                   "Helvetica-Bold", min(p.fuente_principal, alto * .13))
+    texto_centrado(pdf, "Biblioteca Instituto SEPYA", centro, y + alto * .055,
+                   disponible, "Helvetica", min(p.fuente_secundaria, alto * .09))
 
 
 def generar_pdf(

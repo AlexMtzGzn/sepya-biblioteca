@@ -1,0 +1,179 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+<p><a class="btn-secundario" href="/biblioteca/impresiones/historial">Historial de impresiones</a></p>
+
+<div class="page-heading">
+    <h1>Impresión masiva de etiquetas</h1>
+    <p>
+        Genera etiquetas para múltiples ejemplares de Koha.
+    </p>
+</div>
+
+<div class="book-card">
+
+    <h3>Agregar ejemplares</h3>
+
+    <label for="codigo-lote">
+        Escribe o escanea un código de barras
+    </label>
+
+    <div class="search-row">
+        <input type="text"
+               id="codigo-lote"
+               autocomplete="off"
+               placeholder="Código de barras"
+               autofocus>
+
+        <button type="button"
+                id="agregar-codigo"
+                class="btn-primary">
+            Agregar
+        </button>
+    </div>
+
+    <h3>Agregar varios códigos</h3>
+
+    <textarea id="codigos-lote"
+              class="lote-textarea"
+              rows="4"
+              placeholder="Separa los códigos con comas o saltos de línea"></textarea>
+
+    <button type="button"
+            id="agregar-varios"
+            class="btn-secundario">
+        Agregar códigos
+    </button>
+
+    <h3>Agregar rango numérico</h3>
+
+    <div class="impresion-controles">
+
+        <div>
+            <label for="rango-desde">Desde</label>
+            <input type="text"
+                   inputmode="numeric"
+                   id="rango-desde"
+                   placeholder="1">
+        </div>
+
+        <div>
+            <label for="rango-hasta">Hasta</label>
+            <input type="text"
+                   inputmode="numeric"
+                   id="rango-hasta"
+                   placeholder="100">
+        </div>
+
+    </div>
+
+    <button type="button"
+            id="agregar-rango"
+            class="btn-secundario">
+        Agregar rango
+    </button>
+
+</div>
+
+<div class="book-card">
+
+    <h3>Ejemplares seleccionados</h3>
+
+    <div class="search-row">
+
+        <button type="button"
+                id="validar-lote"
+                class="btn-primary">
+            Validar en Koha
+        </button>
+
+        <button type="button"
+                id="limpiar-lote"
+                class="btn-secundario">
+            Limpiar lista
+        </button>
+
+    </div>
+
+    <p id="resumen-lote" class="muted"></p>
+
+    <div class="lote-tabla">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Colegio</th>
+                    <th>Ubicación</th>
+                    <th>Signatura</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody id="lista-lote"></tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<div class="book-card">
+
+    <h3>Configuración de impresión</h3>
+
+    <div class="impresion-controles">
+
+        <div>
+            <label for="lote-tipo">Tipo de etiqueta</label>
+
+            <select id="lote-tipo">
+                <option value="dewey">Dewey</option>
+                <option value="barcode">
+                    Código de barras
+                </option>
+            </select>
+        </div>
+
+        <div>
+            <label for="lote-plantilla">Plantilla</label>
+            <select id="lote-plantilla"></select>
+        </div>
+
+        <div>
+            <label for="lote-posicion">
+                Posición inicial
+            </label>
+
+            <select id="lote-posicion"></select>
+        </div>
+
+    </div>
+
+    <label class="impresion-guias">
+        <input type="checkbox" id="lote-guias">
+        Mostrar guías de corte
+    </label>
+
+    <p id="lote-hojas" class="muted"></p>
+
+    <button type="button"
+            id="generar-lote"
+            class="btn-primary"
+            disabled>
+        Generar PDF del lote
+    </button>
+
+    <p id="mensaje-lote" role="status"></p>
+
+</div>
+
+<script
+    src="{{ url_for('static', path='js/impresiones.js') }}"
+    defer>
+</script>
+
+{% endblock %}

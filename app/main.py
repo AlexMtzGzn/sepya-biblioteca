@@ -58,3 +58,7 @@ app.include_router(
 )
 
 app.include_router(web_router)
+
+from app.api.impresiones import router as impresiones_router
+
+app.include_router(impresiones_router, prefix="/api/v1")

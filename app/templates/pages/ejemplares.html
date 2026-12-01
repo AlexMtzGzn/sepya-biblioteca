@@ -12,16 +12,8 @@
         <label for="barcode">Código de barras</label>
 
         <div class="search-row">
-            <input
-                type="text"
-                id="barcode"
-                name="barcode"
-                value="{{ barcode }}"
-                placeholder="Escribe o escanea el código"
-                autocomplete="off"
-                required
-                autofocus
-            >
+            <input type="text" id="barcode" name="barcode" value="{{ barcode }}"
+                placeholder="Escribe o escanea el código" autocomplete="off" required autofocus>
 
             <button type="submit" class="btn-primary">
                 Buscar ejemplar
@@ -92,7 +84,7 @@
             <span>Colegio propietario</span>
             <strong>
                 {{ colegios.get(item.collection_code,
-                   item.collection_code or "No registrado") }}
+                item.collection_code or "No registrado") }}
             </strong>
         </div>
 
@@ -100,7 +92,7 @@
             <span>Ubicación</span>
             <strong>
                 {{ ubicaciones.get(item.location,
-                   item.location or "No registrada") }}
+                item.location or "No registrada") }}
             </strong>
         </div>
 
@@ -123,21 +115,71 @@
 
     <h3>Etiquetas e identificación</h3>
 
-    <div class="search-row">
+    <div class="impresion-panel" id="impresion-panel" data-barcode="{{ item.external_id }}">
 
-        <button class="btn-primary" disabled>
-            Generar etiqueta Dewey
+        <div class="impresion-controles">
+
+            <div>
+                <label for="tipo-etiqueta">
+                    Tipo de etiqueta
+                </label>
+
+                <select id="tipo-etiqueta">
+                    <option value="dewey">
+                        Clasificación Dewey
+                    </option>
+                    <option value="barcode">
+                        Código de barras
+                    </option>
+                </select>
+            </div>
+
+            <div>
+                <label for="plantilla-etiqueta">
+                    Plantilla de impresión
+                </label>
+
+                <select id="plantilla-etiqueta" disabled>
+                    <option>Cargando plantillas...</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="posicion-etiqueta">
+                    Posición inicial
+                </label>
+
+                <select id="posicion-etiqueta" disabled>
+                </select>
+            </div>
+
+        </div>
+
+        <div class="impresion-distribucion">
+
+            <h4>Distribución de la hoja</h4>
+
+            <div id="hoja-etiquetas"></div>
+
+            <p id="informacion-hoja" class="muted"></p>
+
+        </div>
+
+        <label class="impresion-guias">
+            <input type="checkbox" id="guias-etiqueta">
+            Mostrar guías de corte
+        </label>
+
+        <button type="button" class="btn-primary" id="generar-etiqueta" disabled>
+            Generar PDF de etiqueta
         </button>
 
-        <button class="btn-primary" disabled>
-            Generar código de barras
-        </button>
+        <p id="mensaje-impresion" role="status"></p>
 
     </div>
 
-    <p class="muted">
-        La generación de etiquetas estará disponible próximamente.
-    </p>
+    <script src="{{ url_for('static', path='js/ejemplares.js') }}" defer>
+    </script>
 
 </div>
 

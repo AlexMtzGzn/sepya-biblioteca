@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="sepya-historial-v3">
+<h1>Historial de impresiones</h1>
+<p>Consulta los documentos generados y confirma su impresión física.</p>
+<div class="h-resumen">
+{% for estado, titulo in [('generado','Pendientes de imprimir'),('impreso','Impresas'),('cancelado','Canceladas')] %}
+<div class="book-card"><span>{{ titulo }}</span><strong id="h-total-{{ estado }}">—</strong></div>
+{% endfor %}
+</div>
+<p class="h-nota">Totales de folios según los filtros, sin limitar por estado.</p>
+<p><a href="/biblioteca/impresiones">Nueva impresión</a></p>
+<div class="book-card historial-filtros">
+<label>Tipo <select id="h-tipo"><option value="">Todos</option><option value="dewey">Dewey</option><option value="barcode">Código de barras</option></select></label>
+<label>Estado <select id="h-estado"><option value="">Todos</option><option>generado</option><option>impreso</option><option>cancelado</option></select></label>
+<label>Colegio <select id="h-colegio"><option value="">Todos</option><option value="CMV">Monteverde</option><option value="CSF">Santa Fe</option></select></label>
+<label>Código <input id="h-barcode"></label>
+<label>Desde <input type="date" id="h-desde"></label>
+<label>Hasta <input type="date" id="h-hasta"></label>
+<button id="h-limpiar" type="button">Limpiar</button>
+<button id="h-buscar" type="button">Buscar</button>
+</div>
+<p id="h-mensaje" role="status"></p>
+<div class="book-card lote-tabla"><table><thead><tr><th>Folio</th><th>Fecha</th><th>Colegio</th><th>Tipo</th><th>Etiquetas</th><th>Hojas</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="h-lista"></tbody></table>
+<button id="h-prev">Anterior</button> <button id="h-next">Siguiente</button></div>
+<div class="book-card" id="h-detalle" hidden></div>
+<script src="{{ url_for('static', path='js/historial_impresiones.js') }}?v=2" defer></script>
+</div>
+{% endblock %}
