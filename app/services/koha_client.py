@@ -110,5 +110,10 @@ class KohaClient:
             "biblio": biblio,
         }
 
+    def buscar_ejemplares(self, filtros, pagina=1, limite=50):
+        import json
+        return self.get("items", params={"q": json.dumps(filtros),
+            "_page": pagina, "_per_page": limite})
+
     def close(self):
         self.client.close()

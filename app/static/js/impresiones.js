@@ -257,6 +257,19 @@ function actualizarResumen() {
     selector.disabled = ocupado || !p;
     posicion.disabled = ocupado || !p;
     guias.disabled = ocupado;
+    obtener("vista-lote").disabled = obtener("generar-lote").disabled;
+    const dibujo = obtener("lote-distribucion");
+    dibujo.replaceChildren();
+    if (p) {
+        dibujo.style.gridTemplateColumns = `repeat(${p.columnas}, minmax(0,1fr))`;
+        for(let i=1;i<=capacidad;i++) {
+            const b=document.createElement("button"); b.type="button"; b.textContent=i;
+            b.style.aspectRatio=`${p.ancho}/${p.alto}`;
+            b.style.background=i<inicio?"#ddd":i<inicio+imprimibles?"#bfdbfe":"white";
+            b.style.color="#172b45"; b.style.border=i===inicio?"2px solid #24466b":"1px solid #aaa";
+            b.disabled=ocupado; b.onclick=()=>{posicion.value=String(i);actualizarResumen();}; dibujo.append(b);
+        }
+    }
 }
 
 function renderizar() {
@@ -287,7 +300,7 @@ function renderizar() {
             datos.colegio || "—",
             datos.ubicacion || "—",
             datos.signatura || "—",
-            estado
+            estado + (datos.historial?.[tipo.value] ? ` · ${datos.historial[tipo.value].estado} (${datos.historial[tipo.value].folio})` : "")
         ]) {
 
             const celda = document.createElement("td");
@@ -338,6 +351,7 @@ async function validarLote() {
         );
 
         const datos = await respuesta.json();
+        const historial = await (await solicitar("/api/v1/etiquetas/lote/antecedentes", {barcodes:[...codigos.keys()]})).json();
 
         for (const item of datos.encontrados) {
 
@@ -345,6 +359,7 @@ async function validarLote() {
 
             codigos.set(item.barcode, {
                 ...item,
+                historial: historial[item.barcode] || {},
                 estado: "encontrado"
             });
         }
@@ -448,7 +463,7 @@ async function cargarPlantillas() {
     }
 }
 
-async function generarLote() {
+async function generarLote(previsualizar = false) {
 
     const p = plantillaSeleccionada();
 
@@ -487,7 +502,7 @@ async function generarLote() {
     try {
 
         const respuesta = await solicitar(
-            "/api/v1/etiquetas/lote/pdf",
+            previsualizar ? "/api/v1/etiquetas/lote/vista-previa" : "/api/v1/etiquetas/lote/pdf",
             {
                 barcodes: [...codigos.keys()],
                 tipo: tipo.value,
@@ -575,7 +590,7 @@ obtener("limpiar-lote").addEventListener(
 );
 
 obtener("generar-lote").addEventListener(
-    "click", generarLote
+    "click", () => generarLote(false)
 );
 
 tipo.addEventListener(
@@ -590,5 +605,60 @@ posicion.addEventListener(
     "change", actualizarResumen
 );
 
+let paginaBusqueda=1, buscando=false, filtrosBusqueda={};
+async function buscarPagina(pagina) {
+    if(buscando || ocupado || pagina<1) return;
+    buscando=true;
+    try {
+        const q=new URLSearchParams({...filtrosBusqueda,pagina:String(pagina),limite:"50"});
+        const items=await (await solicitar("/api/v1/etiquetas/lote/buscar?"+q)).json();
+        if(!items.length && pagina>1){notificar("No hay más resultados");return;}
+        paginaBusqueda=pagina;
+        const panel=obtener("buscar-resultados");panel.replaceChildren();
+        for(const item of items){
+            if(!item.external_id) continue;
+            const l=document.createElement("label"), c=document.createElement("input");
+            c.type="checkbox";c.value=item.external_id;c.checked=true;
+            l.style.display="block";l.append(c,document.createTextNode(` ${item.external_id} | ${item.collection_code||""} | ${item.location||""} | ${item.callnumber||""}`));panel.append(l);
+        }
+        obtener("buscar-pagina").textContent=`Página ${pagina}: ${items.length} resultados`;
+        obtener("buscar-siguiente").disabled=items.length<50;
+        obtener("buscar-anterior").disabled=pagina===1;
+    } catch(e){notificar(e.message,true);} finally{buscando=false;}
+}
+obtener("buscar-lote").onclick=()=>{if(buscando||ocupado)return;filtrosBusqueda={colegio:obtener("buscar-colegio").value,ubicacion:obtener("buscar-ubicacion").value};buscarPagina(1);};
+obtener("buscar-anterior").onclick=()=>buscarPagina(paginaBusqueda-1);
+obtener("buscar-siguiente").onclick=()=>buscarPagina(paginaBusqueda+1);
+obtener("buscar-agregar").onclick=()=>agregarCodigos([...obtener("buscar-resultados").querySelectorAll("input:checked")].map(c=>c.value));
+obtener("vista-lote").onclick=()=>generarLote(true);
 renderizar();
 cargarPlantillas();
+
+
+// UBICACIONES INSTITUCIONALES
+function actualizarUbicacionesColegio() {
+    const colegio = obtener("buscar-colegio");
+    const ubicacion = obtener("buscar-ubicacion");
+    const anterior = ubicacion.value;
+
+    ubicacion.replaceChildren();
+
+    if (colegio.value === "CSF") {
+        ubicacion.add(new Option("High School (HS)", "HS"));
+        ubicacion.value = "HS";
+        ubicacion.disabled = true;
+    } else {
+        ubicacion.disabled = false;
+        ubicacion.add(new Option("Todas", ""));
+        ubicacion.add(new Option("Preescolar (PRE)", "PRE"));
+        ubicacion.add(new Option("Elementary (ELE)", "ELE"));
+        ubicacion.add(new Option("High School (HS)", "HS"));
+        ubicacion.value = anterior;
+    }
+}
+
+obtener("buscar-colegio").addEventListener(
+    "change", actualizarUbicacionesColegio
+);
+
+actualizarUbicacionesColegio();

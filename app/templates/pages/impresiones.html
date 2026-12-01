@@ -13,6 +13,16 @@
 
 <div class="book-card">
 
+    <h3>Buscar ejemplares en Koha</h3>
+    <div class="impresion-controles">
+      <label>Colegio <select id="buscar-colegio"><option value="">Todos</option><option>CMV</option><option>CSF</option></select></label>
+      <label>Ubicación <select id="buscar-ubicacion"><option value="">Todas</option><option>PRE</option><option>ELE</option><option>HS</option></select></label>
+    </div>
+    <button type="button" id="buscar-lote" class="btn-primary">Buscar</button>
+    <button type="button" id="buscar-anterior">Anterior</button>
+    <button type="button" id="buscar-siguiente">Siguiente</button>
+    <p id="buscar-pagina"></p><div id="buscar-resultados"></div>
+    <button type="button" id="buscar-agregar" class="btn-secundario">Agregar seleccionados</button>
     <h3>Agregar ejemplares</h3>
 
     <label for="codigo-lote">
@@ -159,6 +169,9 @@
     </label>
 
     <p id="lote-hojas" class="muted"></p>
+    <div id="lote-distribucion" style="max-width:420px;display:grid;gap:4px;margin:20px auto;width:100%"></div>
+    <p class="muted">Gris: omitida · Azul: por imprimir. Selecciona la posición inicial.</p>
+    <button type="button" id="vista-lote" class="btn-secundario">Vista previa PDF (sin folio)</button>
 
     <button type="button"
             id="generar-lote"

@@ -250,11 +250,42 @@ def validar_lote(solicitud: SolicitudLote):
         koha.close()
 
 
+@router.get("/lote/buscar")
+def buscar_lote(colegio: str = "", ubicacion: str = "",
+                pagina: int = Query(1, ge=1), limite: int = Query(50, ge=1, le=100)):
+    filtros = {k:v for k,v in {"collection_code": colegio, "location": ubicacion}.items() if v}
+    koha = KohaClient()
+    try:
+        return koha.buscar_ejemplares(filtros, pagina, limite)
+    except httpx.HTTPError:
+        raise HTTPException(502, "Error de comunicación con Koha")
+    finally:
+        koha.close()
+
+@router.post("/lote/antecedentes")
+def antecedentes(solicitud: SolicitudLote, db: Session = Depends(get_db)):
+    from sqlalchemy import select
+    from app.models.impresion import Impresion, ImpresionDetalle
+    q = select(ImpresionDetalle.codigo_barras, Impresion.tipo, Impresion.estado, Impresion.id).join(
+        Impresion, Impresion.id == ImpresionDetalle.impresion_id).where(
+        ImpresionDetalle.codigo_barras.in_(solicitud.barcodes)).order_by(Impresion.id.desc())
+    resultado = {}
+    for codigo, tipo, estado, id in db.execute(q):
+        resultado.setdefault(codigo, {}).setdefault(tipo, {"estado": estado, "folio": f"IMP-{id:06d}"})
+    return resultado
+
+@router.post("/lote/vista-previa")
+def vista_previa_lote(solicitud: SolicitudPDFLote, db: Session = Depends(get_db)):
+    return _generar_lote(solicitud, db, False)
+
 @router.post("/lote/pdf")
 def generar_pdf_lote(
     solicitud: SolicitudPDFLote,
     db: Session = Depends(get_db),
 ):
+    return _generar_lote(solicitud, db, True)
+
+def _generar_lote(solicitud, db, registrar):
 
     try:
 
@@ -374,6 +405,9 @@ def generar_pdf_lote(
             guias=solicitud.guias,
         )
 
+        if not registrar:
+            return Response(pdf.getvalue(), media_type="application/pdf", headers={
+                "Cache-Control": "no-store", "Content-Disposition": 'inline; filename="vista_previa.pdf"'})
         impresion = registrar_impresion(
             db=db,
             items=items,
