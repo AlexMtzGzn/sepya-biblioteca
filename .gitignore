@@ -34,3 +34,7 @@ output/
 
 # Archivos de ejecucion
 *.pid
+
+.coverage
+htmlcov/
+.coverage.*
