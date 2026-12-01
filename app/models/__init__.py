@@ -5,3 +5,5 @@ from app.models.impresion import (
     ImpresionDetalle,
     ImpresionEvento,
 )
+
+from app.models.inventario import Inventario, InventarioEjemplar, InventarioEscaneo
