@@ -40,7 +40,7 @@
                 class="{{ 'active' if request.url.path == '/biblioteca/impresiones/historial' else '' }}">
                 Historial de impresiones
             </a>
-            <span class="disabled">Inventario</span>
+            <a href="/biblioteca/inventarios" class="{{ 'active' if active_page == 'inventarios' else '' }}">Inventario</a>
             <span class="disabled">Reportes</span>
 
             <div class="menu-label">ADMINISTRACIÓN</div>

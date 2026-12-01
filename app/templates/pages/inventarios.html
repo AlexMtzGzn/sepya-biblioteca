@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', path='css/inventarios.css') }}">
+<div id="inv" data-id="{{ inventario_id }}">
+<h1>Inventario bibliotecario</h1>
+<p id="inv-msg" role="status" aria-live="polite"></p>
+{% if not inventario_id %}
+<section class="book-card"><h2>Nuevo inventario</h2><form id="inv-create" class="inv-form">
+<label>Nombre<input name="nombre" required maxlength="150"></label>
+<label>Colegio<select name="colegio"><option value="CMV">Monteverde</option><option value="CSF">Santa Fe</option></select></label>
+<label>Sección<select name="ubicacion"></select></label><button>Crear inventario</button></form></section>
+<section class="book-card"><h2>Historial de inventarios</h2><div class="inv-scroll"><table><thead><tr><th>Nombre</th><th>Colegio</th><th>Sección</th><th>Estado</th><th>Avance</th><th>Acceso</th></tr></thead><tbody id="inv-list"></tbody></table></div><div id="inv-pages"></div></section>
+{% else %}
+<a href="/biblioteca/inventarios">← Volver a inventarios</a>
+<section class="book-card"><h2 id="inv-name"></h2><p id="inv-info"></p><div id="inv-stats" class="inv-stats"></div><progress id="inv-progress" max="100" value="0"></progress><p id="inv-percent"></p><div id="inv-actions" class="inv-actions"></div></section>
+<section class="book-card"><h2>Registrar ejemplar</h2><form id="inv-scan" class="inv-form"><label>Código de barras<input name="codigo_barras" required maxlength="128" autocomplete="off" disabled></label><button disabled>Registrar</button></form><p id="inv-result" role="status"></p></section>
+<section class="book-card"><h2>Ejemplares esperados</h2><div class="inv-scroll"><table><thead><tr><th>Código</th><th>Signatura</th><th>Estado</th></tr></thead><tbody id="inv-items"></tbody></table></div><div id="item-pages"></div></section>
+<section class="book-card"><h2>Historial de lecturas</h2><div class="inv-scroll"><table><thead><tr><th>Código</th><th>Colegio</th><th>Sección</th><th>Resultado</th><th>Fecha</th></tr></thead><tbody id="inv-scans"></tbody></table></div><div id="scan-pages"></div></section>
+{% endif %}
+</div><script src="{{ url_for('static', path='js/inventarios.js') }}" defer></script>
+{% endblock %}

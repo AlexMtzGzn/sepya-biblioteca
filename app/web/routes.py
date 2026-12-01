@@ -154,3 +154,12 @@ def historial_impresiones(request: Request):
 @router.get("/biblioteca/catalogo", response_class=HTMLResponse)
 def catalogo(request: Request):
     return templates.TemplateResponse(request=request, name="pages/catalogo.html", context={"app_name": settings.APP_NAME, "app_version": settings.APP_VERSION, "page_title": "Catálogo bibliográfico", "active_page": "catalogo"})
+
+
+@router.get("/biblioteca/inventarios", response_class=HTMLResponse)
+def inventarios_web(request: Request):
+    return templates.TemplateResponse(request=request, name="pages/inventarios.html", context={"app_name": settings.APP_NAME, "app_version": settings.APP_VERSION, "page_title": "Inventarios", "active_page": "inventarios", "inventario_id": 0})
+
+@router.get("/biblioteca/inventarios/{inventario_id}", response_class=HTMLResponse)
+def inventario_web(request: Request, inventario_id: int):
+    return templates.TemplateResponse(request=request, name="pages/inventarios.html", context={"app_name": settings.APP_NAME, "app_version": settings.APP_VERSION, "page_title": "Detalle de inventario", "active_page": "inventarios", "inventario_id": inventario_id})
