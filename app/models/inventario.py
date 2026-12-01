@@ -35,6 +35,10 @@ class InventarioEjemplar(Base):
     colegio: Mapped[str] = mapped_column(String(3))
     ubicacion: Mapped[str] = mapped_column(String(3))
     signatura: Mapped[str | None] = mapped_column(String(255))
+    titulo: Mapped[str | None] = mapped_column(String)
+    subtitulo: Mapped[str | None] = mapped_column(String)
+    autor: Mapped[str | None] = mapped_column(String)
+    isbn: Mapped[str | None] = mapped_column(String)
     prestado: Mapped[bool] = mapped_column(Boolean, default=False)
     encontrado_en: Mapped[datetime | None] = mapped_column(DateTime)
 

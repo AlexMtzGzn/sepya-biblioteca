@@ -31,6 +31,10 @@ def entorno(tmp_path, monkeypatch):
         falla = False
         def get(self, endpoint, params=None):
             if self.falla: raise httpx.ConnectError('Koha simulado no disponible')
+            if endpoint == 'biblios':
+                ids = json.loads(params['q'])['biblio_id']['-in']
+                assert len(ids) <= 50
+                return [dict(biblio_id=n,title=f'Libro {n}',subtitle='Subtítulo',author='Autor',isbn='00123') for n in ids]
             assert endpoint == 'items'
             filtros = json.loads(params['q'])
             datos = [i for i in self.items if all(i[k] == v for k,v in filtros.items())]
@@ -140,3 +144,22 @@ def test_web(cliente):
     i=crear(cliente)['id']
     assert cliente.get('/biblioteca/inventarios').status_code==200
     assert cliente.get(f'/biblioteca/inventarios/{i}').status_code==200
+
+
+def test_fotografia_bibliografica(cliente):
+    i=crear(cliente)['id']
+    e=cliente.get(f'{URL}/{i}/ejemplares').json()[0]
+    assert (e['titulo'],e['subtitulo'],e['autor'],e['isbn']) == ('Libro 1','Subtítulo','Autor','00123')
+    assert cliente.get(f'{URL}/{i}').json()['fecha_inicio'].endswith(('Z','+00:00'))
+    leer(cliente,i,'1')
+    assert cliente.get(f'{URL}/{i}/escaneos').json()[0]['fecha'].endswith(('Z','+00:00'))
+
+
+def test_bibliografia_incompleta(entorno,monkeypatch):
+    c,k=entorno
+    original=k.get
+    def incompleta(self,endpoint,params=None):
+        return [] if endpoint=='biblios' else original(self,endpoint,params)
+    monkeypatch.setattr(k,'get',incompleta)
+    assert c.post(URL,json=dict(nombre='Prueba',colegio='CMV',ubicacion='HS')).status_code==502
+    assert c.get(URL).json()==[]

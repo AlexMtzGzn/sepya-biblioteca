@@ -22,7 +22,13 @@ class Lectura(BaseModel):
     codigo_barras: str = Field(min_length=1, max_length=128)
 
 def datos(obj):
-    return {c.name: getattr(obj,c.name) for c in obj.__table__.columns}
+    resultado = {}
+    for c in obj.__table__.columns:
+        valor = getattr(obj, c.name)
+        if isinstance(valor, datetime):
+            valor = valor.replace(tzinfo=timezone.utc) if valor.tzinfo is None else valor.astimezone(timezone.utc)
+        resultado[c.name] = valor
+    return resultado
 
 def obtener(db, id):
     obj = db.get(Inventario,id)
@@ -41,6 +47,28 @@ def resumen(db, inv):
     prestados = db.scalar(base.where(Ejemplar.encontrado_en.is_(None), Ejemplar.prestado.is_(True)))
     return {**datos(inv),'esperados':total,'encontrados':encontrados,'prestados_no_localizados':prestados,'pendientes':total-encontrados-prestados,'avance':round(100*encontrados/total,2) if total else 0}
 
+def enriquecer(k, items):
+    ids = sorted({i['biblio_id'] for i in items})
+    libros = {}
+    for inicio in range(0, len(ids), 50):
+        grupo = ids[inicio:inicio+50]
+        lote = k.get('biblios', params={'q': json.dumps({'biblio_id': {'-in': grupo}}), '_page': 1, '_per_page': 50})
+        if not isinstance(lote, list):
+            raise ValueError('Respuesta bibliográfica inválida')
+        for libro in lote:
+            ident = libro['biblio_id']
+            if ident not in grupo or ident in libros:
+                raise ValueError('Respuesta bibliográfica inconsistente')
+            libros[ident] = libro
+        if not all(ident in libros for ident in grupo):
+            raise ValueError('Información bibliográfica incompleta')
+    for i in items:
+        libro = libros[i['biblio_id']]
+        i['_bibliografia'] = {destino: libro.get(origen) for destino, origen in [('titulo','title'),('subtitulo','subtitle'),('autor','author'),('isbn','isbn')]}
+        if any(v is not None and not isinstance(v,str) for v in i['_bibliografia'].values()):
+            raise ValueError('Campo bibliográfico inválido')
+
+
 def recuperar(colegio, ubicacion):
     k = KohaClient()
     items = []
@@ -51,6 +79,7 @@ def recuperar(colegio, ubicacion):
             if not isinstance(lote,list):
                 raise ValueError('Respuesta inesperada')
             if not lote:
+                enriquecer(k, items)
                 return items
             for item in lote:
                 ident = item['item_id']
@@ -78,7 +107,7 @@ def crear(s: Crear, db: Session=Depends(get_db)):
     db.add(inv)
     db.flush()
     for i in items:
-        db.add(Ejemplar(inventario_id=inv.id,koha_item_id=i['item_id'],biblio_id=i['biblio_id'],codigo_barras=i.get('external_id'),colegio=s.colegio,ubicacion=s.ubicacion,signatura=i.get('callnumber'),prestado=bool(i['checked_out_date'])))
+        db.add(Ejemplar(inventario_id=inv.id,koha_item_id=i['item_id'],biblio_id=i['biblio_id'],codigo_barras=i.get('external_id'),colegio=s.colegio,ubicacion=s.ubicacion,signatura=i.get('callnumber'),prestado=bool(i['checked_out_date']), **i['_bibliografia']))
     db.commit()
     return resumen(db,inv)
 

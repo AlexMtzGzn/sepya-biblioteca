@@ -14,7 +14,7 @@
 <a href="/biblioteca/inventarios">← Volver a inventarios</a>
 <section class="book-card"><h2 id="inv-name"></h2><p id="inv-info"></p><div id="inv-stats" class="inv-stats"></div><progress id="inv-progress" max="100" value="0"></progress><p id="inv-percent"></p><div id="inv-actions" class="inv-actions"></div></section>
 <section class="book-card"><h2>Registrar ejemplar</h2><form id="inv-scan" class="inv-form"><label>Código de barras<input name="codigo_barras" required maxlength="128" autocomplete="off" disabled></label><button disabled>Registrar</button></form><p id="inv-result" role="status"></p></section>
-<section class="book-card"><h2>Ejemplares esperados</h2><div class="inv-scroll"><table><thead><tr><th>Código</th><th>Signatura</th><th>Estado</th></tr></thead><tbody id="inv-items"></tbody></table></div><div id="item-pages"></div></section>
+<section class="book-card"><h2>Ejemplares esperados</h2><div class="inv-scroll"><table><thead><tr><th>Código</th><th>Título</th><th>Autor</th><th>ISBN</th><th>Signatura</th><th>Estado</th></tr></thead><tbody id="inv-items"></tbody></table></div><div id="item-pages"></div></section>
 <section class="book-card"><h2>Historial de lecturas</h2><div class="inv-scroll"><table><thead><tr><th>Código</th><th>Colegio</th><th>Sección</th><th>Resultado</th><th>Fecha</th></tr></thead><tbody id="inv-scans"></tbody></table></div><div id="scan-pages"></div></section>
 {% endif %}
 </div><script src="{{ url_for('static', path='js/inventarios.js') }}" defer></script>
