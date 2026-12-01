@@ -303,3 +303,229 @@ body {
     color: var(--muted);
     font-size: 13px;
 }
+
+
+/* Administración de plantillas */
+
+.plantillas-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.plantillas-resumen {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 18px;
+    margin: 25px 0;
+}
+
+.resumen-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 22px;
+    box-shadow: 0 2px 6px #00000006;
+}
+
+.resumen-card span {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 12px;
+}
+
+.resumen-card strong {
+    font-size: 32px;
+    color: var(--primary);
+}
+
+.plantillas-filtros {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 20px;
+    background: var(--white);
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 20px;
+}
+
+.plantillas-filtros label {
+    display: block;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.plantillas-filtros select,
+.plantillas-filtros input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: white;
+    color: var(--text);
+    font-size: 14px;
+}
+
+.plantillas-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+    gap: 22px;
+    margin-top: 20px;
+}
+
+.plantilla-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 3px 10px #00000008;
+}
+
+.plantilla-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.plantilla-tipo {
+    font-size: 12px;
+    font-weight: bold;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+
+.estado-activo,
+.estado-inactivo {
+    font-size: 12px;
+    padding: 6px 10px;
+    border-radius: 5px;
+}
+
+.estado-activo {
+    color: #166534;
+    background: #dcfce7;
+}
+
+.estado-inactivo {
+    color: #64748b;
+    background: #e2e8f0;
+}
+
+.plantilla-card h3 {
+    font-size: 21px;
+    margin: 20px 0 10px;
+    overflow-wrap: anywhere;
+}
+
+.plantilla-medidas {
+    font-size: 28px;
+    font-weight: bold;
+    color: var(--secondary);
+    margin-bottom: 20px;
+}
+
+.plantilla-detalles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.plantilla-detalles > div {
+    background: var(--background);
+    padding: 14px;
+    border-radius: 6px;
+}
+
+.plantilla-detalles span {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+}
+
+.plantilla-detalles strong {
+    font-size: 15px;
+}
+
+.plantilla-predeterminada {
+    margin: 20px 0;
+    color: var(--secondary);
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.plantilla-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+}
+
+.btn-secundario {
+    background: white;
+    border: 1px solid var(--border);
+    color: var(--secondary);
+    padding: 10px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.btn-secundario:hover {
+    background: var(--background);
+}
+
+.btn-secundario:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+#mensaje-plantillas {
+    margin: 15px 0;
+}
+/* Acciones de administración de plantillas */
+
+.plantilla-acciones {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.plantilla-acciones .btn-secundario {
+    width: 100%;
+    min-width: 0;
+    min-height: 38px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.plantilla-acciones .btn-peligro {
+    color: #b91c1c;
+    background: #fff5f5;
+    border: 1px solid #fecaca;
+}
+
+.plantilla-acciones .btn-peligro:hover:not(:disabled) {
+    background: #fee2e2;
+    border-color: #ef4444;
+}
+
+.plantilla-acciones button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}

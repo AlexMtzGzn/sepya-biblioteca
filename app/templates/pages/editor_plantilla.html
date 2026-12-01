@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<link rel="stylesheet" href="{{ url_for('static', path='css/editor_plantilla.css') }}">
+
+<div class="plantillas-heading">
+
+    <div class="page-heading">
+        <h1>
+            {{ "Nueva plantilla" if plantilla_id == 0
+            else "Editar plantilla" }}
+        </h1>
+        <p>Configuración del formato de impresión.</p>
+    </div>
+
+    <a href="/biblioteca/plantillas" class="btn-secundario">
+        Volver a plantillas
+    </a>
+
+</div>
+
+<div id="editor-mensaje" role="status">
+    Cargando configuración...
+</div>
+
+<div class="editor-layout">
+
+    <form id="form-plantilla" data-id="{{ plantilla_id }}">
+
+        <fieldset id="editor-campos" disabled>
+
+            <section class="editor-panel">
+
+                <h2>Configuración general</h2>
+
+                <label for="nombre">Nombre de la plantilla</label>
+                <input id="nombre" name="nombre" required maxlength="100">
+
+                <label for="tipo">Tipo de etiqueta</label>
+                <select id="tipo" name="tipo" disabled>
+                    <option value="dewey">Clasificación Dewey</option>
+                    <option value="barcode">Código de barras</option>
+                </select>
+
+                <label for="papel">Tipo de papel</label>
+                <select id="papel" name="papel">
+                    <option value="carta">Carta</option>
+                    <option value="a4">A4</option>
+                    <option value="rollo">Rollo térmico</option>
+                </select>
+
+            </section>
+
+            <section class="editor-panel">
+
+                <h2>Dimensiones y distribución</h2>
+
+                <div class="editor-grid">
+
+                    {% for campo, titulo, minimo, maximo, paso in [
+                    ('ancho', 'Ancho (mm)', 15, 150, 0.01),
+                    ('alto', 'Alto (mm)', 15, 150, 0.01),
+                    ('columnas', 'Columnas', 1, 20, 1),
+                    ('filas', 'Filas', 1, 30, 1),
+                    ('margen_superior', 'Margen superior (mm)', 0, 50, 0.01),
+                    ('margen_izquierdo', 'Margen izquierdo (mm)', 0, 50, 0.01),
+                    ('separacion_x', 'Separación horizontal (mm)', 0, 20, 0.01),
+                    ('separacion_y', 'Separación vertical (mm)', 0, 20, 0.01)
+                    ] %}
+
+                    <div>
+                        <label for="{{ campo }}">{{ titulo }}</label>
+                        <input type="number" id="{{ campo }}" name="{{ campo }}" min="{{ minimo }}" max="{{ maximo }}"
+                            step="{{ paso }}" required>
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+            <section class="editor-panel">
+
+                <h2>Diseño de la etiqueta</h2>
+
+                <div class="editor-grid">
+
+                    {% for campo, titulo, minimo, maximo, paso in [
+                    ('tamano_logo', 'Tamaño del escudo (mm)', 3, 40, 0.1),
+                    ('fuente_principal', 'Fuente principal (pt)', 4, 40, 0.1),
+                    ('fuente_secundaria', 'Fuente secundaria (pt)', 4, 30, 0.1),
+                    ('altura_barcode', 'Altura de barras (mm)', 5, 60, 0.1),
+                    ('ancho_barra', 'Grosor de barra (mm)', 0.25, 0.60, 0.01)
+                    ] %}
+
+                    <div>
+                        <label for="{{ campo }}">{{ titulo }}</label>
+                        <input type="number" id="{{ campo }}" name="{{ campo }}" min="{{ minimo }}" max="{{ maximo }}"
+                            step="{{ paso }}" required>
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+            <section class="editor-panel">
+
+                <h2>Elementos visibles</h2>
+
+                {% for campo, titulo in [
+                ('mostrar_logo', 'Mostrar escudo institucional'),
+                ('mostrar_colegio', 'Mostrar colegio'),
+                ('mostrar_ubicacion', 'Mostrar ubicación'),
+                ('mostrar_guias', 'Mostrar guías de corte')
+                ] %}
+
+                <label class="editor-check">
+                    <input type="checkbox" id="{{ campo }}" name="{{ campo }}">
+                    {{ titulo }}
+                </label>
+
+                {% endfor %}
+
+            </section>
+
+            <section class="editor-panel">
+
+                <h2>Administración</h2>
+
+                <label class="editor-check">
+                    <input type="checkbox" id="activa">
+                    Plantilla activa
+                </label>
+
+                <label class="editor-check">
+                    <input type="checkbox" id="predeterminada">
+                    Plantilla predeterminada
+                </label>
+
+                <p class="muted">
+                    Para desactivar una plantilla predeterminada,
+                    primero debes establecer otra como predeterminada.
+                </p>
+
+            </section>
+
+            <div class="editor-acciones">
+
+                <button type="submit" id="guardar-plantilla" class="btn-primary">
+                    {{ "Crear plantilla" if plantilla_id == 0
+                    else "Guardar cambios" }}
+                </button>
+
+                <a href="/biblioteca/plantillas" class="btn-secundario">
+                    Cancelar
+                </a>
+
+            </div>
+
+        </fieldset>
+
+    </form>
+
+    <aside class="editor-preview">
+
+        <section class="editor-panel">
+
+            <h2>Vista previa de distribución</h2>
+
+            <label for="colegio-preview">Colegio de ejemplo</label>
+
+            <select id="colegio-preview">
+                <option value="CMV">Colegio Monteverde</option>
+                <option value="CSF">Colegio Santa Fe</option>
+            </select>
+            <div class="preview-controles">
+
+                <button type="button" id="pdf-hoja" class="btn-primary" disabled>
+                    PDF hoja completa
+                </button>
+
+                <button type="button" id="pdf-individual" class="btn-secundario" disabled>
+                    PDF etiqueta individual
+                </button>
+
+            </div>
+
+            <p id="pdf-mensaje" class="muted" role="status"></p>
+            <div class="preview-papel">
+                <svg id="preview-svg" xmlns="http://www.w3.org/2000/svg" role="img"
+                    aria-label="Distribución de etiquetas">
+                </svg>
+            </div>
+
+            <div class="preview-datos">
+
+                <span>Capacidad por hoja</span>
+                <strong id="preview-capacidad">—</strong>
+
+                <span>Dimensiones del papel</span>
+                <strong id="preview-dimensiones">—</strong>
+
+            </div>
+
+            <div id="preview-validacion" role="status"></div>
+
+            <p class="muted">
+                Vista esquemática. El PDF definitivo se genera
+                mediante ReportLab.
+            </p>
+
+        </section>
+
+    </aside>
+
+</div>
+
+<script src="{{ url_for('static', path='js/editor_plantilla.js') }}" defer>
+</script>
+
+{% endblock %}

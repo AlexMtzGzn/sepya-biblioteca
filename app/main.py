@@ -1,3 +1,4 @@
+
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -5,15 +6,20 @@ from fastapi.staticfiles import StaticFiles
 
 from app.core.config import settings
 from app.api.koha import router as koha_router
+from app.api.etiquetas import router as etiquetas_router
+from app.api.plantillas import router as plantillas_router
 from app.web.routes import router as web_router
 
+
 BASE_DIR = Path(__file__).resolve().parent
+
 
 app = FastAPI(
     title=settings.APP_NAME,
     version=settings.APP_VERSION,
     description="Sistema de gestion bibliotecaria del Instituto SEPYA",
 )
+
 
 app.mount(
     "/static",
@@ -38,6 +44,16 @@ def health():
 
 app.include_router(
     koha_router,
+    prefix="/api/v1",
+)
+
+app.include_router(
+    etiquetas_router,
+    prefix="/api/v1",
+)
+
+app.include_router(
+    plantillas_router,
     prefix="/api/v1",
 )
 

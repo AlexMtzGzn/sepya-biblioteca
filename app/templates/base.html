@@ -1,14 +1,15 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>{{ page_title }} | {{ app_name }}</title>
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', path='css/app.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', path='css/app.css') }}">
 </head>
+
 <body>
 
     <aside class="sidebar">
@@ -23,7 +24,8 @@
         <nav class="navigation">
             <a href="/biblioteca" class="{{ 'active' if active_page == 'dashboard' else '' }}">Panel principal</a>
             <span class="disabled">Catálogo</span>
-            <a href="/biblioteca/ejemplares" class="{{ 'active' if active_page == 'ejemplares' else '' }}">Ejemplares</a>
+            <a href="/biblioteca/ejemplares"
+                class="{{ 'active' if active_page == 'ejemplares' else '' }}">Ejemplares</a>
 
             <div class="menu-label">GESTIÓN BIBLIOTECARIA</div>
 
@@ -34,6 +36,9 @@
             <span class="disabled">Reportes</span>
 
             <div class="menu-label">ADMINISTRACIÓN</div>
+            <a href="/biblioteca/plantillas" class="{{ 'active' if active_page == 'plantillas' else '' }}">
+                Plantillas de etiquetas
+            </a>
 
             <span class="disabled">Usuarios</span>
             <span class="disabled">Configuración</span>
@@ -65,4 +70,5 @@
     </main>
 
 </body>
+
 </html>

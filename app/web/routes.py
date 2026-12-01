@@ -80,3 +80,53 @@ def ejemplares(request: Request, barcode: str = ""):
             },
         },
     )
+@router.get(
+    "/biblioteca/plantillas",
+    response_class=HTMLResponse,
+)
+def plantillas(request: Request):
+
+    return templates.TemplateResponse(
+        request=request,
+        name="pages/plantillas.html",
+        context={
+            "app_name": settings.APP_NAME,
+            "app_version": settings.APP_VERSION,
+            "page_title": "Plantillas de etiquetas",
+            "active_page": "plantillas",
+        },
+    )
+@router.get(
+    "/biblioteca/plantillas/{plantilla_id}/editar",
+    response_class=HTMLResponse,
+)
+def editar_plantilla(request: Request, plantilla_id: int):
+
+    return templates.TemplateResponse(
+        request=request,
+        name="pages/editor_plantilla.html",
+        context={
+            "app_name": settings.APP_NAME,
+            "app_version": settings.APP_VERSION,
+            "page_title": "Editar plantilla",
+            "active_page": "plantillas",
+            "plantilla_id": plantilla_id,
+        },
+    )
+@router.get(
+    "/biblioteca/plantillas/nueva",
+    response_class=HTMLResponse,
+)
+def nueva_plantilla(request: Request):
+
+    return templates.TemplateResponse(
+        request=request,
+        name="pages/editor_plantilla.html",
+        context={
+            "app_name": settings.APP_NAME,
+            "app_version": settings.APP_VERSION,
+            "page_title": "Nueva plantilla",
+            "active_page": "plantillas",
+            "plantilla_id": 0,
+        },
+    )

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="plantillas-heading">
+
+    <div class="page-heading">
+        <h1>Plantillas de etiquetas</h1>
+        <p>
+            Administración de formatos de impresión
+            del Instituto SEPYA.
+        </p>
+    </div>
+
+    <a href="/biblioteca/plantillas/nueva" class="btn-primary" style="text-decoration: none;">
+        + Nueva plantilla
+    </a>
+
+</div>
+
+<div class="plantillas-resumen">
+
+    <article class="resumen-card">
+        <span>Total de plantillas</span>
+        <strong id="total-plantillas">—</strong>
+    </article>
+
+    <article class="resumen-card">
+        <span>Plantillas activas</span>
+        <strong id="total-activas">—</strong>
+    </article>
+
+    <article class="resumen-card">
+        <span>Predeterminadas</span>
+        <strong id="total-predeterminadas">—</strong>
+    </article>
+
+    <article class="resumen-card">
+        <span>Plantillas inactivas</span>
+        <strong id="total-inactivas">—</strong>
+    </article>
+
+</div>
+
+<div class="plantillas-filtros">
+
+    <div>
+        <label for="filtro-tipo">Tipo de etiqueta</label>
+
+        <select id="filtro-tipo">
+            <option value="">Todos los tipos</option>
+            <option value="dewey">Dewey</option>
+            <option value="barcode">Código de barras</option>
+        </select>
+    </div>
+
+    <div>
+        <label for="filtro-estado">Estado</label>
+
+        <select id="filtro-estado">
+            <option value="">Todos los estados</option>
+            <option value="activas">Activas</option>
+            <option value="inactivas">Inactivas</option>
+        </select>
+    </div>
+
+    <div>
+        <label for="buscar-plantilla">Buscar plantilla</label>
+
+        <input type="search" id="buscar-plantilla" placeholder="Nombre de la plantilla">
+    </div>
+
+</div>
+
+<div id="mensaje-plantillas" role="status">
+    Cargando plantillas...
+</div>
+
+<div id="lista-plantillas" class="plantillas-grid"></div>
+
+<script src="{{ url_for('static', path='js/plantillas.js') }}" defer>
+</script>
+
+{% endblock %}
