@@ -190,3 +190,116 @@ body {
         padding: 20px;
     }
 }
+
+
+/* Buscador de ejemplares */
+
+.search-panel,
+.book-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 25px;
+    margin: 25px 0;
+}
+
+.search-panel label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.search-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.search-row input {
+    flex: 1;
+    min-width: 180px;
+    padding: 13px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 16px;
+}
+
+.search-row input:focus {
+    outline: 2px solid var(--accent);
+}
+
+.btn-primary {
+    background: var(--secondary);
+    color: white;
+    padding: 13px 20px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.btn-primary:hover {
+    background: var(--accent);
+}
+
+.btn-primary:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+.book-header {
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+}
+
+.book-header h2 {
+    font-size: 26px;
+    margin-bottom: 8px;
+}
+
+.status-success {
+    display: inline-block;
+    color: #166534;
+    background: #dcfce7;
+    padding: 7px 12px;
+    border-radius: 5px;
+    font-size: 12px;
+}
+
+.details-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.detail {
+    background: var(--background);
+    padding: 16px;
+    border-radius: 6px;
+    overflow-wrap: anywhere;
+}
+
+.detail span {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 7px;
+}
+
+.detail strong {
+    font-size: 15px;
+}
+
+.alert-error {
+    padding: 18px;
+    background: #fef2f2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+}
+
+.muted {
+    color: var(--muted);
+    font-size: 13px;
+}

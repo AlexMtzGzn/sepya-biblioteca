@@ -21,9 +21,9 @@
         <div class="menu-label">GENERAL</div>
 
         <nav class="navigation">
-            <a href="/biblioteca" class="active">Panel principal</a>
+            <a href="/biblioteca" class="{{ 'active' if active_page == 'dashboard' else '' }}">Panel principal</a>
             <span class="disabled">Catálogo</span>
-            <span class="disabled">Ejemplares</span>
+            <a href="/biblioteca/ejemplares" class="{{ 'active' if active_page == 'ejemplares' else '' }}">Ejemplares</a>
 
             <div class="menu-label">GESTIÓN BIBLIOTECARIA</div>
 

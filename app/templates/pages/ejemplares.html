@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-heading">
+    <h1>Consulta de ejemplares</h1>
+    <p>Localiza los ejemplares registrados en Koha.</p>
+</div>
+
+<div class="search-panel">
+    <form method="get" action="/biblioteca/ejemplares">
+        <label for="barcode">Código de barras</label>
+
+        <div class="search-row">
+            <input
+                type="text"
+                id="barcode"
+                name="barcode"
+                value="{{ barcode }}"
+                placeholder="Escribe o escanea el código"
+                autocomplete="off"
+                required
+                autofocus
+            >
+
+            <button type="submit" class="btn-primary">
+                Buscar ejemplar
+            </button>
+        </div>
+    </form>
+</div>
+
+{% if error %}
+<div class="alert-error" role="alert">
+    {{ error }}
+</div>
+{% endif %}
+
+{% if libro %}
+
+{% set item = libro.item %}
+{% set biblio = libro.biblio %}
+
+<div class="book-card">
+
+    <div class="book-header">
+        <span class="status-success">
+            Ejemplar encontrado
+        </span>
+
+        <h2>{{ biblio.title }}</h2>
+        <p>{{ biblio.subtitle or "" }}</p>
+        <strong>{{ biblio.author or "Autor no registrado" }}</strong>
+    </div>
+
+    <h3>Información bibliográfica</h3>
+
+    <div class="details-grid">
+
+        <div class="detail">
+            <span>ISBN</span>
+            <strong>{{ biblio.isbn or "No registrado" }}</strong>
+        </div>
+
+        <div class="detail">
+            <span>Editorial</span>
+            <strong>{{ biblio.publisher or "No registrada" }}</strong>
+        </div>
+
+        <div class="detail">
+            <span>Copyright</span>
+            <strong>{{ biblio.copyright_date or "No registrado" }}</strong>
+        </div>
+
+        <div class="detail">
+            <span>Edición</span>
+            <strong>{{ biblio.edition_statement or "No registrada" }}</strong>
+        </div>
+
+    </div>
+
+    <h3>Información del ejemplar</h3>
+
+    <div class="details-grid">
+
+        <div class="detail">
+            <span>Código de barras</span>
+            <strong>{{ item.external_id }}</strong>
+        </div>
+
+        <div class="detail">
+            <span>Colegio propietario</span>
+            <strong>
+                {{ colegios.get(item.collection_code,
+                   item.collection_code or "No registrado") }}
+            </strong>
+        </div>
+
+        <div class="detail">
+            <span>Ubicación</span>
+            <strong>
+                {{ ubicaciones.get(item.location,
+                   item.location or "No registrada") }}
+            </strong>
+        </div>
+
+        <div class="detail">
+            <span>Signatura topográfica</span>
+            <strong>{{ item.callnumber or "No registrada" }}</strong>
+        </div>
+
+        <div class="detail">
+            <span>Número de copia</span>
+            <strong>{{ item.copy_number or "No registrado" }}</strong>
+        </div>
+
+        <div class="detail">
+            <span>Biblioteca</span>
+            <strong>{{ item.holding_library_id }}</strong>
+        </div>
+
+    </div>
+
+    <h3>Etiquetas e identificación</h3>
+
+    <div class="search-row">
+
+        <button class="btn-primary" disabled>
+            Generar etiqueta Dewey
+        </button>
+
+        <button class="btn-primary" disabled>
+            Generar código de barras
+        </button>
+
+    </div>
+
+    <p class="muted">
+        La generación de etiquetas estará disponible próximamente.
+    </p>
+
+</div>
+
+{% endif %}
+
+{% endblock %}
