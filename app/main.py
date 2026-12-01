@@ -65,3 +65,6 @@ app.include_router(impresiones_router, prefix="/api/v1")
 
 from app.api.catalogo import router as catalogo_router
 app.include_router(catalogo_router, prefix="/api/v1")
+
+from app.api.inventarios import router as inventarios_router
+app.include_router(inventarios_router, prefix="/api/v1")
