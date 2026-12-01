@@ -149,3 +149,8 @@ def impresiones(request: Request):
 @router.get("/biblioteca/impresiones/historial", response_class=HTMLResponse)
 def historial_impresiones(request: Request):
     return templates.TemplateResponse(request=request, name="pages/historial_impresiones.html", context={"app_name": settings.APP_NAME, "app_version": settings.APP_VERSION, "page_title": "Historial de impresiones", "active_page": "impresiones"})
+
+
+@router.get("/biblioteca/catalogo", response_class=HTMLResponse)
+def catalogo(request: Request):
+    return templates.TemplateResponse(request=request, name="pages/catalogo.html", context={"app_name": settings.APP_NAME, "app_version": settings.APP_VERSION, "page_title": "Catálogo bibliográfico", "active_page": "catalogo"})

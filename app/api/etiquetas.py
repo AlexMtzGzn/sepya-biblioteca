@@ -1,3 +1,4 @@
+from app.core.institucional import validar_filtros
 
 from typing import Literal
 
@@ -253,6 +254,7 @@ def validar_lote(solicitud: SolicitudLote):
 @router.get("/lote/buscar")
 def buscar_lote(colegio: str = "", ubicacion: str = "",
                 pagina: int = Query(1, ge=1), limite: int = Query(50, ge=1, le=100)):
+    ubicacion = validar_filtros(colegio, ubicacion)
     filtros = {k:v for k,v in {"collection_code": colegio, "location": ubicacion}.items() if v}
     koha = KohaClient()
     try:

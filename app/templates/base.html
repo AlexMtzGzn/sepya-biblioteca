@@ -23,7 +23,7 @@
 
         <nav class="navigation">
             <a href="/biblioteca" class="{{ 'active' if active_page == 'dashboard' else '' }}">Panel principal</a>
-            <span class="disabled">Catálogo</span>
+            <a href="/biblioteca/catalogo" class="{{ 'active' if active_page == 'catalogo' else '' }}">Catálogo</a>
             <a href="/biblioteca/ejemplares"
                 class="{{ 'active' if active_page == 'ejemplares' else '' }}">Ejemplares</a>
 

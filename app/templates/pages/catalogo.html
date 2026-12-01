@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', path='css/catalogo.css') }}">
+<h1>Catálogo bibliográfico</h1>
+<p>Consulta de títulos y ejemplares registrados en Koha.</p>
+<section class="book-card">
+<form id="cat-form" class="cat-form">
+<label>Buscar por<select id="cat-campo"><option value="titulo">Título</option><option value="autor">Autor</option><option value="isbn">ISBN</option><option value="barcode">Código de barras</option></select></label>
+<label>Buscar<input id="cat-q" maxlength="200" placeholder="Escribe tu búsqueda"></label>
+<label>Colegio<select id="cat-colegio"><option value="">Todos</option><option value="CMV">Monteverde</option><option value="CSF">Santa Fe</option></select></label>
+<label>Ubicación<select id="cat-ubicacion"><option value="">Todas</option><option>PRE</option><option>ELE</option><option>HS</option></select></label>
+<button type="submit">Buscar</button>
+</form>
+</section>
+<p id="cat-estado" role="status"></p>
+<div id="cat-resultados"></div>
+<div class="cat-paginacion"><button id="cat-anterior">Anterior</button><span id="cat-pagina"></span><button id="cat-siguiente">Siguiente</button></div>
+<script src="{{ url_for('static', path='js/catalogo.js') }}" defer></script>
+{% endblock %}
