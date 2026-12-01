@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-heading">
+    <h1>Panel principal</h1>
+    <p>Bienvenido al sistema de gestión bibliotecaria del Instituto SEPYA.</p>
+</div>
+
+<div class="status-panel">
+    <h3>Estado del sistema</h3>
+    <p>Aplicación SEPYA Biblioteca activa.</p>
+    <a href="/api/v1/koha/status" target="_blank" rel="noopener">
+        Verificar conexión con Koha
+    </a>
+</div>
+
+<h2 class="section-title">Módulos de gestión</h2>
+
+<div class="modules">
+
+    <article class="module">
+        <h3>Catálogo bibliográfico</h3>
+        <p>Consulta de registros bibliográficos de Koha.</p>
+        <span>Próximamente</span>
+    </article>
+
+    <article class="module">
+        <h3>Ejemplares</h3>
+        <p>Localización de libros mediante su código de barras.</p>
+        <span>Próximamente</span>
+    </article>
+
+    <article class="module">
+        <h3>Etiquetas Dewey</h3>
+        <p>Generación de etiquetas de clasificación bibliográfica.</p>
+        <span>Próximamente</span>
+    </article>
+
+    <article class="module">
+        <h3>Códigos de barras</h3>
+        <p>Identificación de ejemplares mediante códigos Code128.</p>
+        <span>Próximamente</span>
+    </article>
+
+    <article class="module">
+        <h3>Inventario</h3>
+        <p>Control de ejemplares por colegio y ubicación.</p>
+        <span>Próximamente</span>
+    </article>
+
+    <article class="module">
+        <h3>Reportes</h3>
+        <p>Información y estadísticas bibliotecarias.</p>
+        <span>Próximamente</span>
+    </article>
+
+</div>
+
+<h2 class="section-title">Colegios</h2>
+
+<div class="modules">
+
+    <article class="module">
+        <h3>Colegio Monteverde</h3>
+        <p>CMV</p>
+    </article>
+
+    <article class="module">
+        <h3>Colegio Santa Fe</h3>
+        <p>CSF</p>
+    </article>
+
+</div>
+
+{% endblock %}

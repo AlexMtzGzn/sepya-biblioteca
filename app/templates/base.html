@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ page_title }} | {{ app_name }}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', path='css/app.css') }}">
+</head>
+<body>
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <h2>SEPYA</h2>
+            <span>Biblioteca</span>
+        </div>
+
+        <div class="menu-label">GENERAL</div>
+
+        <nav class="navigation">
+            <a href="/biblioteca" class="active">Panel principal</a>
+            <span class="disabled">Catálogo</span>
+            <span class="disabled">Ejemplares</span>
+
+            <div class="menu-label">GESTIÓN BIBLIOTECARIA</div>
+
+            <span class="disabled">Etiquetas Dewey</span>
+            <span class="disabled">Códigos de barras</span>
+            <span class="disabled">Impresiones</span>
+            <span class="disabled">Inventario</span>
+            <span class="disabled">Reportes</span>
+
+            <div class="menu-label">ADMINISTRACIÓN</div>
+
+            <span class="disabled">Usuarios</span>
+            <span class="disabled">Configuración</span>
+        </nav>
+
+        <div class="sidebar-footer">
+            Instituto SEPYA
+            <br>
+            Versión {{ app_version }}
+        </div>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <span>Sistema de gestión bibliotecaria</span>
+            <span>Entorno de desarrollo</span>
+        </header>
+
+        <section class="content">
+            {% block content %}{% endblock %}
+        </section>
+
+        <footer class="footer">
+            Instituto SEPYA | Gestión Bibliotecaria
+        </footer>
+
+    </main>
+
+</body>
+</html>
