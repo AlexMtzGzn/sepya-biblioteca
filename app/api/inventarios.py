@@ -44,7 +44,7 @@ def resumen(db, inv):
     base = select(func.count()).select_from(Ejemplar).where(Ejemplar.inventario_id==inv.id)
     total = db.scalar(base)
     encontrados = db.scalar(base.where(Ejemplar.encontrado_en.is_not(None)))
-    prestados = db.scalar(base.where(Ejemplar.encontrado_en.is_(None), Ejemplar.prestado.is_(True)))
+    prestados = db.scalar(base.where(Ejemplar.encontrado_en.is_(None), func.coalesce(Ejemplar.prestado_al_cierre, Ejemplar.prestado).is_(True)))
     return {**datos(inv),'esperados':total,'encontrados':encontrados,'prestados_no_localizados':prestados,'pendientes':total-encontrados-prestados,'avance':round(100*encontrados/total,2) if total else 0}
 
 def enriquecer(k, items):
@@ -122,7 +122,7 @@ def detalle(id:int,db:Session=Depends(get_db)):
 @router.get('/{id}/ejemplares')
 def ejemplares(id:int,limite:int=Query(50,ge=1,le=500),desplazamiento:int=Query(0,ge=0),db:Session=Depends(get_db)):
     obtener(db,id)
-    return [datos(i) for i in db.scalars(select(Ejemplar).where(Ejemplar.inventario_id==id).order_by(Ejemplar.id).offset(desplazamiento).limit(limite))]
+    return [{**datos(i), 'prestado_inicial': i.prestado, 'prestado': i.prestado if i.prestado_al_cierre is None else i.prestado_al_cierre} for i in db.scalars(select(Ejemplar).where(Ejemplar.inventario_id==id).order_by(Ejemplar.id).offset(desplazamiento).limit(limite))]
 
 @router.get('/{id}/escaneos')
 def escaneos(id:int,limite:int=Query(50,ge=1,le=500),desplazamiento:int=Query(0,ge=0),db:Session=Depends(get_db)):
@@ -165,6 +165,35 @@ def escanear(id:int,s:Lectura,db:Session=Depends(get_db)):
     db.commit()
     return {'lectura':datos(lectura),'inventario':resumen(db,inv)}
 
+def consultar_prestamos(ids):
+    if not ids:
+        return {}
+    k = KohaClient()
+    estados = {}
+    try:
+        for inicio in range(0, len(ids), 50):
+            grupo = ids[inicio:inicio+50]
+            lote = k.get('items', params={'q': json.dumps({'item_id': {'-in': grupo}}), '_page': 1, '_per_page': 50})
+            if not isinstance(lote, list):
+                raise ValueError('Respuesta inválida')
+            for item in lote:
+                ident = item['item_id']
+                fecha = item['checked_out_date']
+                if type(ident) is not int or ident not in grupo or ident in estados:
+                    raise ValueError('Identificador inesperado')
+                if fecha is not None:
+                    if not isinstance(fecha, str):
+                        raise ValueError('Fecha inválida')
+                    datetime.fromisoformat(fecha)
+                estados[ident] = fecha is not None
+            if not all(ident in estados for ident in grupo):
+                raise ValueError('Ejemplares ausentes en Koha')
+        return estados
+    except (httpx.HTTPError, ValueError, KeyError, TypeError):
+        raise HTTPException(502, 'No se pudieron verificar todos los préstamos; inventario no finalizado')
+    finally:
+        k.close()
+
 @router.post('/{id}/{accion}')
 def cambiar(id:int,accion:Literal['pausar','reanudar','finalizar','cancelar'],db:Session=Depends(get_db)):
     bloquear(db)
@@ -172,6 +201,13 @@ def cambiar(id:int,accion:Literal['pausar','reanudar','finalizar','cancelar'],db
     origen,destino={'pausar':(['en_proceso'],'pausado'),'reanudar':(['pausado'],'en_proceso'),'finalizar':(['en_proceso','pausado'],'finalizado'),'cancelar':(['en_proceso','pausado'],'cancelado')}[accion]
     if inv.estado not in origen:
         raise HTTPException(409,'Transicion no permitida')
+    if accion == 'finalizar':
+        # Mantener el bloqueo de escritura durante la consulta para evitar lecturas concurrentes.
+        filas = list(db.scalars(select(Ejemplar).where(Ejemplar.inventario_id == id).order_by(Ejemplar.koha_item_id)))
+        estados = consultar_prestamos([e.koha_item_id for e in filas])
+        for e in filas:
+            e.prestado_al_cierre = estados[e.koha_item_id]
+        inv.fecha_verificacion_prestamos = datetime.now(timezone.utc)
     inv.estado=destino
     if destino in ('finalizado','cancelado'):
         inv.fecha_cierre=datetime.now(timezone.utc)

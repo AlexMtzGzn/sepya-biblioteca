@@ -22,6 +22,7 @@ class Inventario(Base):
     estado: Mapped[str] = mapped_column(String(20), default="en_proceso")
     fecha_inicio: Mapped[datetime] = mapped_column(DateTime, default=ahora)
     fecha_cierre: Mapped[datetime | None] = mapped_column(DateTime)
+    fecha_verificacion_prestamos: Mapped[datetime | None] = mapped_column(DateTime)
 
 
 class InventarioEjemplar(Base):
@@ -40,6 +41,7 @@ class InventarioEjemplar(Base):
     autor: Mapped[str | None] = mapped_column(String)
     isbn: Mapped[str | None] = mapped_column(String)
     prestado: Mapped[bool] = mapped_column(Boolean, default=False)
+    prestado_al_cierre: Mapped[bool | None] = mapped_column(Boolean)
     encontrado_en: Mapped[datetime | None] = mapped_column(DateTime)
 
 

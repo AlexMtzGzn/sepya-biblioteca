@@ -37,7 +37,7 @@ def entorno(tmp_path, monkeypatch):
                 return [dict(biblio_id=n,title=f'Libro {n}',subtitle='Subtítulo',author='Autor',isbn='00123') for n in ids]
             assert endpoint == 'items'
             filtros = json.loads(params['q'])
-            datos = [i for i in self.items if all(i[k] == v for k,v in filtros.items())]
+            datos = [i for i in self.items if all(i[k] in v['-in'] if isinstance(v,dict) else i[k] == v for k,v in filtros.items())]
             inicio = (params['_page']-1)*params['_per_page']
             return datos[inicio:inicio+params['_per_page']]
         def get_item_by_barcode(self, codigo):
@@ -163,3 +163,37 @@ def test_bibliografia_incompleta(entorno,monkeypatch):
     monkeypatch.setattr(k,'get',incompleta)
     assert c.post(URL,json=dict(nombre='Prueba',colegio='CMV',ubicacion='HS')).status_code==502
     assert c.get(URL).json()==[]
+
+
+def test_prestamos_actualizados(entorno):
+    c,k=entorno; i=crear(c)['id']
+    leer(c,i,'1')
+    k.items=[item(1),item(2),item(3,prestado=True)]
+    r=c.post(f'{URL}/{i}/finalizar')
+    assert r.status_code==200,r.text
+    assert r.json()['fecha_verificacion_prestamos']
+    assert (r.json()['encontrados'],r.json()['pendientes'],r.json()['prestados_no_localizados'])==(1,1,1)
+    e=c.get(f'{URL}/{i}/ejemplares').json()
+    assert [(x['prestado_inicial'],x['prestado_al_cierre'],x['prestado']) for x in e]==[(False,False,False),(True,False,False),(False,True,True)]
+    k.items=[item(1),item(2),item(3)]
+    assert c.get(f'{URL}/{i}').json()['prestados_no_localizados']==1
+
+@pytest.mark.parametrize('falla',['conexion','incompleto'])
+def test_cierre_fallido(entorno,falla):
+    c,k=entorno; i=crear(c)['id']
+    if falla=='conexion': k.falla=True
+    else: k.items=[item(1)]
+    assert c.post(f'{URL}/{i}/finalizar').status_code==502
+    assert c.get(f'{URL}/{i}').json()['estado']=='en_proceso'
+    assert all(e['prestado_al_cierre'] is None for e in c.get(f'{URL}/{i}/ejemplares').json())
+
+def test_cancelar_sin_koha(entorno):
+    c,k=entorno; i=crear(c)['id']; k.falla=True
+    assert c.post(f'{URL}/{i}/cancelar').status_code==200
+    assert c.get(f'{URL}/{i}').json()['fecha_verificacion_prestamos'] is None
+
+def test_cierre_lotes(entorno):
+    c,k=entorno; k.items=[item(n) for n in range(1,106)]
+    i=crear(c)['id']; assert c.post(f'{URL}/{i}/pausar').status_code==200
+    assert c.post(f'{URL}/{i}/finalizar').status_code==200
+    assert all(e['prestado_al_cierre'] is False for e in c.get(f'{URL}/{i}/ejemplares?limite=500').json())
