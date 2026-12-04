@@ -3,6 +3,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 from app.services.koha_client import KohaClient
 from app.services.dewey_interno import ampliar, leer_marc
+from app.services.dewey_loc import ampliar_loc
 
 router = APIRouter(prefix="/dewey", tags=["Dewey"])
 
@@ -21,6 +22,7 @@ def recomendar_ejemplar(solicitud: Solicitud):
             raise HTTPException(404, "Ejemplar no encontrado")
         biblio_id = int(item["biblio_id"])
         resultado = ampliar(k, biblio_id, leer_marc(k, biblio_id), item.get("callnumber"))
+        resultado = ampliar_loc(resultado, item.get("callnumber"))
         return {"item_id": item["item_id"], "biblio_id": biblio_id, "codigo_barras": codigo, "signatura_actual": item.get("callnumber"), **resultado, "escritura_habilitada": False}
     except (httpx.HTTPError, ValueError, KeyError, TypeError) as exc:
         raise HTTPException(502, "No fue posible interpretar el registro de Koha") from exc
