@@ -68,3 +68,6 @@ app.include_router(catalogo_router, prefix="/api/v1")
 
 from app.api.inventarios import router as inventarios_router
 app.include_router(inventarios_router, prefix="/api/v1")
+
+from app.api.dewey import router as dewey_router
+app.include_router(dewey_router, prefix="/api/v1")
